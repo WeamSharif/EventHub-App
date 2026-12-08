@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventHub — Discover. Register. Enjoy.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#discover" class="brand-logo" id="brand-logo-btn">
+        <span class="brand-badge">EH</span>
+        <span class="brand-name">EventHub</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <button class="nav-btn active" type="button" data-view="discover">Discover</button>
+        <button id="nav-my-hub" class="nav-btn hidden" type="button" data-view="hub">My Hub</button>
+        <button id="nav-organiser" class="nav-btn hidden" type="button" data-view="organiser">Organiser Studio</button>
+      </nav>
+
+      <div id="auth-controls" class="auth-controls">
+        <button id="open-login-btn" class="btn btn-primary" type="button">Log In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- =====================================================
+         VIEW 1: DISCOVER & FILTERING
+         ===================================================== -->
+    <section id="view-discover" class="view-section">
+      <div class="hero-section">
+        <span class="hero-pill">Community, Academic &amp; Professional Events • Ages 18–35</span>
+        <h1>Discover. Register. Enjoy.</h1>
+        <p class="hero-subtitle">
+          Browse and filter events that fit your interests, RSVP in one click with live seat counts, and keep every event in one personal schedule.
+        </p>
+
+        <div class="filter-bar">
+          <input
+            id="search-input"
+            type="search"
+            class="input-control search-input"
+            placeholder="Search by title, tag, or venue (e.g., Python Workshop, Main Hall)..."
+            aria-label="Search events"
+          />
+
+          <select id="filter-category" class="input-control" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+            <option value="Tech">Tech</option>
+            <option value="Academic">Academic</option>
+            <option value="Social">Social</option>
+            <option value="Arts">Arts</option>
+          </select>
+
+          <select id="filter-date" class="input-control" aria-label="Filter by date">
+            <option value="All">All Dates</option>
+            <option value="Today">Today</option>
+            <option value="This Weekend">This Weekend</option>
+            <option value="This Month">This Month</option>
+          </select>
+
+          <select id="filter-price" class="input-control" aria-label="Filter by type">
+            <option value="All">Free &amp; Paid</option>
+            <option value="Free">Free</option>
+            <option value="Paid">Paid</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Persistent Action Confirmation Box -->
+      <div id="confirmation-box" class="confirmation-box hidden" role="region" aria-label="Booking Confirmation">
+        <div class="confirmation-content">
+          <strong id="confirmation-title"></strong>
+          <p id="confirmation-details" class="muted-text"></p>
+        </div>
+        <button id="close-confirmation-btn" class="btn btn-outline btn-sm" type="button">Dismiss</button>
+      </div>
+
+      <!-- Recommended For You (ML Content-Based Feed) -->
+      <section id="ml-recommendations-section" class="ml-section hidden">
+        <div class="section-header">
+          <div>
+            <h2>Recommended For You</h2>
+            <p id="ml-explanation" class="muted-text"></p>
+          </div>
+          <button id="edit-interests-btn" class="btn btn-outline btn-sm" type="button">
+            Choose Your Interests
+          </button>
+        </div>
+        <div id="recommended-grid" class="events-grid"></div>
+      </section>
+
+      <!-- Trending Near You Strip -->
+      <section class="events-section" style="margin-bottom: 2.25rem;">
+        <div class="section-header">
+          <div>
+            <h2>Trending Near You</h2>
+            <p class="muted-text">Popular campus &amp; community picks with high RSVP activity.</p>
+          </div>
+          <span class="tag-chip">Live Seats</span>
+        </div>
+        <div id="trending-grid" class="events-grid"></div>
+      </section>
+
+      <!-- All Events Grid -->
+      <section class="events-section">
+        <div class="section-header">
+          <h2>Upcoming Events</h2>
+          <span id="events-count" class="muted-text">Showing 0 event(s)</span>
+        </div>
+        <div id="events-grid" class="events-grid"></div>
+      </section>
+    </section>
+
+    <!-- =====================================================
+         VIEW 2: MY HUB (REGISTERED EVENTS & SAVED EVENTS)
+         ===================================================== -->
+    <section id="view-hub" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1>My Hub</h1>
+          <p id="hub-user-summary" class="muted-text"></p>
+        </div>
+        <button id="hub-interests-btn" class="btn btn-outline btn-sm" type="button">
+          Edit Interests
+        </button>
+      </div>
+
+      <div class="hub-tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-hub-tab="registered">Registered Events</button>
+        <button class="tab-btn" type="button" data-hub-tab="saved">Saved Events</button>
+        <button class="tab-btn" type="button" data-hub-tab="settings">Account Settings</button>
+      </div>
+
+      <div id="hub-panel-registered" class="hub-panel">
+        <div class="section-header" style="margin-top: 1.5rem;">
+          <h2 class="subsection-title" style="margin: 0;">Registered Events</h2>
+          <button id="export-all-calendar-btn" class="btn btn-outline btn-sm" type="button">
+            Export Schedule (.ics)
+          </button>
+        </div>
+        <div id="hub-registered-list" class="events-grid"></div>
+      </div>
+
+      <div id="hub-panel-saved" class="hub-panel hidden">
+        <h2 class="subsection-title">Saved Events</h2>
+        <div id="hub-saved-list" class="events-grid"></div>
+      </div>
+
+      <div id="hub-panel-settings" class="hub-panel hidden">
+        <h2 class="subsection-title">Account Settings</h2>
+        <form id="account-settings-form" class="form-card stack-form" style="max-width: 580px;">
+          <div class="form-group">
+            <label for="settings-name">Full Name</label>
+            <input id="settings-name" type="text" class="input-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="settings-email">Email Address</label>
+            <input id="settings-email" type="email" class="input-control" required />
+          </div>
+
+          <div class="form-group">
+            <label>Favourite Categories (Personalised Recommendations)</label>
+            <div class="checkbox-row" id="settings-interests-row">
+              <label><input type="checkbox" class="settings-interest" value="Tech" /> Tech</label>
+              <label><input type="checkbox" class="settings-interest" value="Academic" /> Academic</label>
+              <label><input type="checkbox" class="settings-interest" value="Social" /> Social</label>
+              <label><input type="checkbox" class="settings-interest" value="Arts" /> Arts</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="settings-new-password">New Password (optional, 6+ characters)</label>
+            <input id="settings-new-password" type="password" class="input-control" minlength="6" placeholder="Leave blank to keep current password" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 3: ORGANISER STUDIO
+         ===================================================== -->
+    <section id="view-organiser" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1>Organiser Studio</h1>
+          <p class="muted-text">Create, edit, and manage your events and attendee reviews.</p>
+        </div>
+        <button id="new-event-btn" class="btn btn-primary" type="button">+ Create New Event</button>
+      </div>
+
+      <div id="event-form-card" class="form-card hidden">
+        <h2 id="form-card-title">Create New Event</h2>
+        <form id="organiser-event-form" class="grid-form">
+          <input type="hidden" id="edit-event-id" />
+
+          <div class="form-group">
+            <label for="ev-title">Event Name</label>
+            <input id="ev-title" type="text" class="input-control" required placeholder="e.g., Python Workshop" />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-category">Category</label>
+            <select id="ev-category" class="input-control">
+              <option value="Tech">Tech</option>
+              <option value="Academic">Academic</option>
+              <option value="Social">Social</option>
+              <option value="Arts">Arts</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-venue">Venue</label>
+            <input id="ev-venue" type="text" class="input-control" required placeholder="e.g., Main Hall • On campus" />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-date">Date &amp; Time</label>
+            <input id="ev-date" type="datetime-local" class="input-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-price">Price (0 for Free)</label>
+            <input id="ev-price" type="number" min="0" class="input-control" value="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-capacity">Total Seats</label>
+            <input id="ev-capacity" type="number" min="1" class="input-control" value="40" />
+          </div>
+
+          <div class="form-group full-span">
+            <label for="ev-tags">Tags (comma-separated)</label>
+            <input id="ev-tags" type="text" class="input-control" placeholder="python, tech, coding, workshop" />
+          </div>
+
+          <div class="form-group full-span">
+            <label for="ev-desc">Description</label>
+            <textarea id="ev-desc" rows="3" class="input-control" required placeholder="Describe what attendees will learn or experience..."></textarea>
+          </div>
+
+          <div class="form-actions full-span">
+            <button type="submit" class="btn btn-primary">Save Event</button>
+            <button type="button" id="cancel-event-form" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <h2 class="subsection-title">Your Events</h2>
+      <div id="organiser-events-grid" class="events-grid"></div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 4: AUTHENTICATION (SIGN UP / LOG IN)
+         ===================================================== -->
+    <section id="view-auth" class="view-section hidden">
+      <div class="auth-card">
+        <div class="auth-top-bar">
+          <h1>Sign Up &amp; Log In</h1>
+          <button id="back-to-discover-btn" class="btn btn-outline btn-sm" type="button">Back to Discover</button>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" type="button" data-auth-mode="login">Log In</button>
+          <button class="auth-tab" type="button" data-auth-mode="register">Sign Up</button>
+          <button class="auth-tab" type="button" data-auth-mode="forgot">Forgot Password</button>
+        </div>
+
+        <!-- Login Panel -->
+        <div id="auth-panel-login" class="auth-panel">
+          <form id="login-form" class="stack-form">
+            <div class="form-group">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" class="input-control" required placeholder="nour@eventhub.eg" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" class="input-control" required placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn btn-primary">Log In</button>
+          </form>
+
+          <div class="auth-links">
+            <button type="button" id="switch-to-register" class="link-btn">Need an account? Sign Up</button>
+            <button type="button" id="switch-to-forgot" class="link-btn">Forgot Password?</button>
+          </div>
+
+          <div class="demo-personas">
+            <p class="muted-text"><strong>Quick Demo Personas:</strong></p>
+            <div class="persona-grid">
+              <button type="button" class="btn btn-outline btn-sm persona-card" data-persona="att_nour">
+                Nour El-Din (Attendee)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm persona-card" data-persona="att_omar">
+                Omar Farouk (Attendee)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm persona-card" data-persona="org_salma">
+                Salma Hassan (Organiser)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm persona-card" data-persona="org_karim">
+                Karim Mansour (Organiser)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Register Panel -->
+        <div id="auth-panel-register" class="auth-panel hidden">
+          <form id="register-form" class="stack-form">
+            <div class="form-group">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" type="text" class="input-control" required placeholder="Your name" />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email</label>
+              <input id="reg-email" type="email" class="input-control" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password (6+ characters)</label>
+              <input id="reg-password" type="password" class="input-control" minlength="6" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-role">Account Role</label>
+              <select id="reg-role" class="input-control">
+                <option value="attendee">Attendee</option>
+                <option value="organiser">Organiser</option>
+              </select>
+            </div>
+
+            <div id="reg-interests-box" class="form-group">
+              <label>Pick Favourite Categories</label>
+              <div class="checkbox-row">
+                <label><input type="checkbox" class="reg-interest" value="Tech" checked /> Tech</label>
+                <label><input type="checkbox" class="reg-interest" value="Academic" /> Academic</label>
+                <label><input type="checkbox" class="reg-interest" value="Social" /> Social</label>
+                <label><input type="checkbox" class="reg-interest" value="Arts" /> Arts</label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+          </form>
+          <div class="auth-links">
+            <button type="button" id="switch-to-login-from-reg" class="link-btn">Already have an account? Log In</button>
+          </div>
+        </div>
+
+        <!-- Forgot Password Panel -->
+        <div id="auth-panel-forgot" class="auth-panel hidden">
+          <form id="forgot-form" class="stack-form">
+            <div class="form-group">
+              <label for="forgot-email">Account Email</label>
+              <input id="forgot-email" type="email" class="input-control" required />
+            </div>
+            <div class="form-group">
+              <label for="forgot-new-password">New Password (6+ characters)</label>
+              <input id="forgot-new-password" type="password" class="input-control" minlength="6" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Reset Password</button>
+          </form>
+          <div class="auth-links">
+            <button type="button" id="switch-to-login-from-forgot" class="link-btn">Back to Log In</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       MODAL 1: EVENT DETAILS & REVIEWS
+       ===================================================== -->
+  <div id="details-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="details-body">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <span id="detail-category-badge" class="tag-chip"></span>
+        <button id="close-details-btn" class="close-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div id="details-banner" class="detail-hero-banner"></div>
+      <div id="details-body" class="modal-body"></div>
+      <div id="details-sticky-rsvp" class="sticky-rsvp-bar"></div>
+
+      <hr class="divider" />
+
+      <div class="reviews-section">
+        <h3>Attendee Reviews (<span id="review-count">0</span>)</h3>
+        <div id="reviews-list" class="reviews-list"></div>
+
+        <form id="review-form" class="stack-form review-form">
+          <h4>Write a Review</h4>
+          <div class="form-group">
+            <label for="review-rating">Rating</label>
+            <select id="review-rating" class="input-control">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+              <option value="2">★★☆☆☆ (2/5)</option>
+              <option value="1">★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="review-comment">Comment</label>
+            <textarea id="review-comment" rows="2" class="input-control" placeholder="Share your thoughts about this event..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Post Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL 2: JOIN / CANCEL CONFIRMATION PROMPT
+       ===================================================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirm Action</h2>
+        <button id="close-confirm-modal-btn" class="close-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message"></p>
+        <p id="confirm-modal-meta" class="muted-text" style="margin-top: 0.5rem;"></p>
+      </div>
+      <div class="modal-footer-row">
+        <button id="confirm-yes-btn" class="btn btn-primary" type="button">Confirm</button>
+        <button id="confirm-no-btn" class="btn btn-outline" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL 3: CHOOSE YOUR INTERESTS
+       ===================================================== -->
+  <div id="interests-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="interests-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="interests-modal-title">Choose Your Interests</h2>
+        <button id="close-interests-btn" class="close-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text" style="margin-bottom: 0.75rem;">
+          Pick your favourite categories to personalize your recommended events feed.
+        </p>
+        <div id="interests-checkboxes" class="checkbox-stack"></div>
+      </div>
+      <div class="modal-footer-row">
+        <button id="save-interests-btn" class="btn btn-primary" type="button">Save Interests</button>
+        <button id="cancel-interests-btn" class="btn btn-outline" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>
